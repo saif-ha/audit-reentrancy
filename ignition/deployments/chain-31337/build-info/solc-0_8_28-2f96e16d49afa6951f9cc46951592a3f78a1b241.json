@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-2f96e16d49afa6951f9cc46951592a3f78a1b241",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/VulnerableBank.sol": "project/contracts/VulnerableBank.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/VulnerableBank.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract VulnerableBank {\r\n    mapping(address => uint256) public balances;\r\n\r\n    function deposit() external payable {\r\n        balances[msg.sender] += msg.value;\r\n    }\r\n\r\n    function withdraw(uint256 _amount) external {\r\n        require(balances[msg.sender] >= _amount, \"Not enough balance\");\r\n\r\n        // ❌ Interaction externe AVANT mise à jour de l'état\r\n        msg.sender.call{value: _amount}(\"\");\r\n\r\n        // ❌ Désactivation de la protection overflow (volontaire)\r\n        unchecked {\r\n            balances[msg.sender] -= _amount;\r\n        }\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}

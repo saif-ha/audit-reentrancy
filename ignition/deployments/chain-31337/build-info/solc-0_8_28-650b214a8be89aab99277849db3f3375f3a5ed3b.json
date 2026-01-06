@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-650b214a8be89aab99277849db3f3375f3a5ed3b",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/SecureBank.sol": "project/contracts/SecureBank.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/SecureBank.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract SecureBank {\r\n    mapping(address => uint256) public balances;\r\n    bool private locked;\r\n\r\n    modifier noReentrancy() {\r\n        require(!locked, \"Reentrancy blocked\");\r\n        locked = true;\r\n        _;\r\n        locked = false;\r\n    }\r\n\r\n    function deposit() external payable {\r\n        balances[msg.sender] += msg.value;\r\n    }\r\n\r\n    function withdraw(uint256 _amount) external noReentrancy {\r\n        require(balances[msg.sender] >= _amount, \"Not enough balance\");\r\n\r\n        // ✅ Mise à jour de l'état AVANT l'envoi\r\n        balances[msg.sender] -= _amount;\r\n\r\n        (bool success, ) = msg.sender.call{value: _amount}(\"\");\r\n        require(success, \"Transfer failed\");\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}
